@@ -193,13 +193,13 @@ describe('Calculator CLI', () => {
     });
 
     test('Invalid operation returns error', async () => {
-      const result = await runCalculator(['10', '%', '3']);
+      const result = await runCalculator(['10', '&', '3']);
       expect(result.stderr).toContain('Unknown operation');
       expect(result.code).toBe(1);
     });
 
     test('Missing arguments returns error', async () => {
-      const result = await runCalculator(['10', '+']);
+      const result = await runCalculator(['10']);
       expect(result.stderr).toContain('Usage');
       expect(result.code).toBe(1);
     });
@@ -219,6 +219,139 @@ describe('Calculator CLI', () => {
     test('Large numbers: 1000000 + 2000000 equals 3000000', async () => {
       const result = await runCalculator(['1000000', '+', '2000000']);
       expect(extractResult(result.stdout)).toBe(3000000);
+      expect(result.code).toBe(0);
+    });
+  });
+
+  describe('Modulo', () => {
+    test('10 % 3 equals 1', async () => {
+      const result = await runCalculator(['10', '%', '3']);
+      expect(extractResult(result.stdout)).toBe(1);
+      expect(result.code).toBe(0);
+    });
+
+    test('20 % 5 equals 0', async () => {
+      const result = await runCalculator(['20', '%', '5']);
+      expect(extractResult(result.stdout)).toBe(0);
+      expect(result.code).toBe(0);
+    });
+
+    test('7 % 2 equals 1', async () => {
+      const result = await runCalculator(['7', '%', '2']);
+      expect(extractResult(result.stdout)).toBe(1);
+      expect(result.code).toBe(0);
+    });
+
+    test('5 % 2 equals 1 (image example)', async () => {
+      const result = await runCalculator(['5', '%', '2']);
+      expect(extractResult(result.stdout)).toBe(1);
+      expect(result.code).toBe(0);
+    });
+
+    test('Modulo by zero returns error', async () => {
+      const result = await runCalculator(['10', '%', '0']);
+      expect(result.stderr).toContain('divisor of zero');
+      expect(result.code).toBe(1);
+    });
+
+    test('Modulo with negative numbers: -10 % 3 equals -1', async () => {
+      const result = await runCalculator(['-10', '%', '3']);
+      expect(extractResult(result.stdout)).toBe(-1);
+      expect(result.code).toBe(0);
+    });
+  });
+
+  describe('Exponentiation', () => {
+    test('2 ** 8 equals 256', async () => {
+      const result = await runCalculator(['2', '**', '8']);
+      expect(extractResult(result.stdout)).toBe(256);
+      expect(result.code).toBe(0);
+    });
+
+    test('2 ** 3 equals 8 (image example)', async () => {
+      const result = await runCalculator(['2', '**', '3']);
+      expect(extractResult(result.stdout)).toBe(8);
+      expect(result.code).toBe(0);
+    });
+
+    test('5 ** 2 equals 25', async () => {
+      const result = await runCalculator(['5', '**', '2']);
+      expect(extractResult(result.stdout)).toBe(25);
+      expect(result.code).toBe(0);
+    });
+
+    test('10 ** 0 equals 1', async () => {
+      const result = await runCalculator(['10', '**', '0']);
+      expect(extractResult(result.stdout)).toBe(1);
+      expect(result.code).toBe(0);
+    });
+
+    test('2 ** -1 equals 0.5', async () => {
+      const result = await runCalculator(['2', '**', '-1']);
+      expect(extractResult(result.stdout)).toBe(0.5);
+      expect(result.code).toBe(0);
+    });
+
+    test('Negative base with even exponent: -3 ** 2 equals 9', async () => {
+      const result = await runCalculator(['-3', '**', '2']);
+      expect(extractResult(result.stdout)).toBe(9);
+      expect(result.code).toBe(0);
+    });
+
+    test('3 ** 3 equals 27', async () => {
+      const result = await runCalculator(['3', '**', '3']);
+      expect(extractResult(result.stdout)).toBe(27);
+      expect(result.code).toBe(0);
+    });
+  });
+
+  describe('Square Root', () => {
+    test('√16 equals 4', async () => {
+      const result = await runCalculator(['16', '√']);
+      expect(extractResult(result.stdout)).toBe(4);
+      expect(result.code).toBe(0);
+    });
+
+    test('√25 equals 5', async () => {
+      const result = await runCalculator(['25', '√']);
+      expect(extractResult(result.stdout)).toBe(5);
+      expect(result.code).toBe(0);
+    });
+
+    test('√2 equals approximately 1.414', async () => {
+      const result = await runCalculator(['2', '√']);
+      const value = extractResult(result.stdout);
+      expect(value).toBeCloseTo(1.414, 2);
+      expect(result.code).toBe(0);
+    });
+
+    test('√0 equals 0', async () => {
+      const result = await runCalculator(['0', '√']);
+      expect(extractResult(result.stdout)).toBe(0);
+      expect(result.code).toBe(0);
+    });
+
+    test('Square root of negative number returns error', async () => {
+      const result = await runCalculator(['-9', '√']);
+      expect(result.stderr).toContain('negative number');
+      expect(result.code).toBe(1);
+    });
+
+    test('√100 equals 10', async () => {
+      const result = await runCalculator(['100', '√']);
+      expect(extractResult(result.stdout)).toBe(10);
+      expect(result.code).toBe(0);
+    });
+
+    test('√1 equals 1', async () => {
+      const result = await runCalculator(['1', '√']);
+      expect(extractResult(result.stdout)).toBe(1);
+      expect(result.code).toBe(0);
+    });
+
+    test('√144 equals 12', async () => {
+      const result = await runCalculator(['144', '√']);
+      expect(extractResult(result.stdout)).toBe(12);
       expect(result.code).toBe(0);
     });
   });
